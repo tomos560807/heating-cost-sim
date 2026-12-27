@@ -146,6 +146,86 @@
     cursor: pointer;
   }
 
+  /* Share / QR Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px 20px 20px;
+    width: 100%;
+    max-width: 390px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    text-align: center;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .modal p.mdesc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .qr-frame {
+    display: inline-block;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    background: #fff;
+    margin-bottom: 12px;
+  }
+  .qr-frame img {
+    width: 220px;
+    height: 220px;
+    display: block;
+    image-rendering: pixelated;
+  }
+  .url-box {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink);
+    word-break: break-all;
+    user-select: all;
+    margin-bottom: 12px;
+  }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .modal-actions .btn-wide {
+    grid-column: 1 / -1;
+  }
+
   /* Tabs */
   .tabs {
     display: flex;
@@ -660,6 +740,7 @@
       <p class="subtitle">外気温・灯油代・電気代・エアコンの種類を動かして、ひと目で比較できます</p>
     </div>
     <div class="header-actions no-print">
+      <button class="btn-sub" onclick="openShareModal()">🔗 配る・QR</button>
       <button id="installBtn" class="btn-install" onclick="triggerInstall()">📲 アプリを入れる</button>
       <button class="btn-sub" onclick="resetDefaults()">初期値に戻す</button>
       <button class="btn-sub" onclick="window.print()">🖨 印刷する</button>
@@ -979,6 +1060,24 @@
 
   <div class="print-footer">
     暖房費かんたん比較シート（参考試算）　※電気・灯油の単価や住宅の断熱条件により実際の光熱費は異なります。
+  </div>
+</div>
+
+<!-- Share / QR Modal -->
+<div id="shareModal" class="modal-backdrop hidden no-print" onclick="if (event.target === this) closeShareModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button class="modal-close" onclick="closeShareModal()" aria-label="閉じる">×</button>
+    <h2 id="shareTitle">配る用 QRコード・URL</h2>
+    <p class="mdesc">スマホのカメラで読み取ると、このアプリが開きます</p>
+    <div class="qr-frame">
+      <img src="./qr-share.png" alt="配布用QRコード">
+    </div>
+    <div id="shareUrlText" class="url-box">https://tomos560807.github.io/heating-cost-sim/</div>
+    <div class="modal-actions">
+      <button id="copyUrlBtn" class="btn-install" onclick="copyShareUrl()">URLをコピー</button>
+      <a class="btn-sub" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" href="./qr-share.png" download="heating-cost-qr.png">QR画像を保存</a>
+      <button id="nativeShareBtn" class="btn-sub btn-wide hidden" onclick="nativeShare()">LINE・メール等で送る</button>
+    </div>
   </div>
 </div>
 
@@ -1449,6 +1548,45 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
+  }
+
+  // Share / QR modal
+  const SHARE_URL = 'https://tomos560807.github.io/heating-cost-sim/';
+  function openShareModal() {
+    document.getElementById('shareModal').classList.remove('hidden');
+    const copyBtn = document.getElementById('copyUrlBtn');
+    copyBtn.textContent = 'URLをコピー';
+    if (navigator.share) {
+      document.getElementById('nativeShareBtn').classList.remove('hidden');
+    }
+  }
+  function closeShareModal() {
+    document.getElementById('shareModal').classList.add('hidden');
+  }
+  async function copyShareUrl() {
+    const btn = document.getElementById('copyUrlBtn');
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = SHARE_URL;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    btn.textContent = 'コピーしました！';
+    setTimeout(() => { btn.textContent = 'URLをコピー'; }, 2000);
+  }
+  async function nativeShare() {
+    if (!navigator.share) return;
+    try {
+      await navigator.share({
+        title: '暖房費かんたん比較アプリ',
+        text: 'エアコン暖房と灯油ストーブの光熱費をかんたんに比較できます。',
+        url: SHARE_URL
+      });
+    } catch {}
   }
 </script>
 </body>
