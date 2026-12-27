@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1565c0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="暖房費比較">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<title>暖房費かんたん比較アプリ</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #1a2433;
+    --muted: #5a6778;
+    --border: #dce4ee;
+    --ac: #1565c0;
+    --ac-light: #e3f0ff;
+    --ac-dark: #0d47a1;
+    --oil: #d85c00;
+    --oil-light: #fff1e3;
+    --oil-dark: #a64300;
+    --elec: #6d4c9e;
+    --elec-light: #f2ecf9;
+    --ok: #1b7f4b;
+    --ok-light: #e6f6ed;
+    --warn: #b45309;
+    --warn-light: #fef3c7;
+    --radius: 16px;
+    --shadow: 0 4px 18px rgba(18, 38, 63, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .shop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ac);
+    background: var(--ac-light);
+    padding: 3px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: clamp(20px, 4.2vw, 27px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-sub {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-sub:hover { background: #eef3f9; border-color: #c2cedd; }
+  .btn-install {
+    appearance: none;
+    border: none;
+    background: var(--ac);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(21,101,192,0.25);
+    transition: background 0.15s;
+  }
+  .btn-install:hover { background: var(--ac-dark); }
+  .ios-tip {
+    background: var(--ac-light);
+    border: 1px solid #bfdbfe;
+    color: var(--ac-dark);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ios-tip button {
+    border: none;
+    background: transparent;
+    color: var(--ac-dark);
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: #e6ecf4;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title .tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #eff3f8;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  /* Verdict Hero */
+  .verdict {
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(18, 38, 63, 0.14);
+    transition: background 0.25s ease;
+  }
+  .verdict.win-ac { background: linear-gradient(135deg, #0d47a1 0%, #1e88e5 100%); }
+  .verdict.win-oil { background: linear-gradient(135deg, #b84a00 0%, #ef7c1a 100%); }
+  .verdict.win-tie { background: linear-gradient(135deg, #334e68 0%, #526d88 100%); }
+
+  .verdict-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .verdict-label {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.9;
+    margin-bottom: 4px;
+  }
+  .verdict-main {
+    font-size: clamp(22px, 5vw, 31px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .verdict-sub {
+    margin-top: 6px;
+    font-size: 14px;
+    opacity: 0.95;
+  }
+  .verdict-pill {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 14px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 155px;
+  }
+  .verdict-pill .big {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .verdict-pill .small {
+    font-size: 11px;
+    opacity: 0.92;
+    margin-top: 3px;
+  }
+
+  .verdict-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .vstat {
+    background: rgba(255,255,255,0.14);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .vstat .k { font-size: 11px; opacity: 0.9; }
+  .vstat .v { font-size: clamp(16px, 3.2vw, 20px); font-weight: 800; margin-top: 2px; }
+  .vstat .n { font-size: 11px; opacity: 0.85; }
+
+  /* Layout grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* Controls */
+  .control {
+    margin-bottom: 18px;
+  }
+  .control:last-child { margin-bottom: 0; }
+  .control-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .control-head label {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .control-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ac-dark);
+  }
+  .control-val.oil { color: var(--oil-dark); }
+  .control-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #dce5f0;
+    outline: none;
+    margin: 6px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ac);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    cursor: pointer;
+  }
+  input[type="range"].oil-range::-webkit-slider-thumb {
+    background: var(--oil);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ac);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    cursor: pointer;
+  }
+  input[type="range"].oil-range::-moz-range-thumb {
+    background: var(--oil);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #f8fafd;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chip:hover { border-color: var(--ac); color: var(--ac); }
+  .chip.active {
+    background: var(--ac);
+    border-color: var(--ac);
+    color: #fff;
+  }
+  .chip.oil-chip.active {
+    background: var(--oil);
+    border-color: var(--oil);
+    color: #fff;
+  }
+
+  /* Segmented cards (AC type & Frost) */
+  .seg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .seg-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .seg-btn {
+    appearance: none;
+    text-align: left;
+    border: 2px solid var(--border);
+    background: #f9fbfd;
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn .st {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    display: block;
+  }
+  .seg-btn .sd {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .seg-btn.active {
+    border-color: var(--ac);
+    background: var(--ac-light);
+  }
+  .seg-btn.active .st { color: var(--ac-dark); }
+
+  /* Inline selects for room/hours */
+  .room-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .select-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .select-box label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  select {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f9fbfd;
+    color: var(--ink);
+  }
+
+  /* Bar chart */
+  .bar-row {
+    margin-bottom: 14px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    gap: 8px;
+  }
+  .bar-price {
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .bar-track {
+    width: 100%;
+    height: 28px;
+    background: #edf2f7;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.25s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .bar-fill.ac { background: linear-gradient(90deg, #1565c0, #42a5f5); }
+  .bar-fill.oil { background: linear-gradient(90deg, #d85c00, #f59e0b); }
+  .bar-fill.elec { background: linear-gradient(90deg, #6d4c9e, #9c7cd0); }
+
+  .cop-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--ac-light);
+    color: var(--ac-dark);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+
+  /* Explanation points */
+  .point-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .point {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    background: #f4f8fc;
+    border-left: 4px solid var(--ac);
+  }
+  .point.warn {
+    background: var(--warn-light);
+    border-left-color: #d97706;
+  }
+  .point.oil {
+    background: var(--oil-light);
+    border-left-color: var(--oil);
+  }
+  .point.ok {
+    background: var(--ok-light);
+    border-left-color: var(--ok);
+  }
+  .point-icon {
+    font-size: 18px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  /* SVG Graph */
+  .chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+  .chart-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 8px;
+    justify-content: center;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot-line {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .dot-dash {
+    width: 18px;
+    height: 0;
+    border-top: 3px dashed var(--oil);
+    display: inline-block;
+  }
+
+  /* Guide tab */
+  .guide-card {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .guide-num {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    background: var(--ac-light);
+  }
+  .guide-card h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .guide-card p {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #334155;
+  }
+  .compare-mini {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .compare-mini th, .compare-mini td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .compare-mini th {
+    background: #eff4fa;
+    font-weight: 800;
+  }
+  .compare-mini td.left { text-align: left; font-weight: 700; }
+
+  .footnote {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 740px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .verdict-stats { grid-template-columns: 1fr 1fr; }
+    .verdict-stats .vstat:last-child { grid-column: 1 / -1; }
+    .seg-grid.cols-3 { grid-template-columns: 1fr; }
+    .guide-card { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .app { max-width: 100%; padding: 0; }
+    .header-actions, .tabs, .no-print { display: none !important; }
+    .card, .verdict {
+      box-shadow: none !important;
+      break-inside: avoid;
+      border: 1px solid #cbd5e1;
+    }
+    .verdict {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .bar-fill {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    #tab-guide { display: block !important; page-break-before: always; }
+    .print-footer {
+      display: block !important;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 12px;
+      color: #475569;
+      text-align: center;
+    }
+  }
+  .print-footer { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="shop-badge">暖房費シミュレーション｜比較ツール</div>
+      <h1>エアコン暖房 vs 灯油ストーブ どっちが安い？</h1>
+      <p class="subtitle">外気温・灯油代・電気代・エアコンの種類を動かして、ひと目で比較できます</p>
+    </div>
+    <div class="header-actions no-print">
+      <button id="installBtn" class="btn-install" onclick="triggerInstall()">📲 アプリを入れる</button>
+      <button class="btn-sub" onclick="resetDefaults()">初期値に戻す</button>
+      <button class="btn-sub" onclick="window.print()">🖨 印刷する</button>
+    </div>
+  </header>
+
+  <div id="iosTip" class="ios-tip hidden no-print">
+    <span id="iosTipText">ホーム画面に追加すると、アプリとしていつでもすぐ開けます。iPhone/iPadは画面下（または右上）の「共有（□↑）」→「ホーム画面に追加」をタップしてください。</span>
+    <button onclick="document.getElementById('iosTip').classList.add('hidden')" aria-label="閉じる">×</button>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab active" data-tab="sim" onclick="switchTab('sim')">📊 料金くらべ</button>
+    <button class="tab" data-tab="guide" onclick="switchTab('guide')">💡 やさしい仕組み解説</button>
+  </div>
+
+  <!-- TAB 1: SIMULATOR -->
+  <div id="tab-sim">
+    <!-- Hero Verdict -->
+    <div id="verdictBox" class="verdict win-ac">
+      <div class="verdict-top">
+        <div>
+          <div class="verdict-label">今の条件での判定</div>
+          <div id="verdictMain" class="verdict-main">エアコン暖房の方がおトク！</div>
+          <div id="verdictSub" class="verdict-sub">外気温 0℃・灯油 2,630円/18L・電気 31円/kWh の場合</div>
+        </div>
+        <div class="verdict-pill">
+          <div id="verdictDiff" class="big">月 約2,100円</div>
+          <div id="verdictDiffLabel" class="small">おトク（目安）</div>
+        </div>
+      </div>
+      <div class="verdict-stats">
+        <div class="vstat">
+          <div class="k">エアコン（実効効率）</div>
+          <div id="statAcHour" class="v">約 28円 / 時</div>
+          <div id="statAcCop" class="n">倍率(COP) 3.3</div>
+        </div>
+        <div class="vstat">
+          <div class="k">灯油ストーブ</div>
+          <div id="statOilHour" class="v">約 45円 / 時</div>
+          <div id="statOilUnit" class="n">熱1kWh 約15.0円</div>
+        </div>
+        <div class="vstat">
+          <div class="k">おトクが入れ替わる温度目安</div>
+          <div id="statBreakTemp" class="v">-15℃ くらい</div>
+          <div id="statBreakCop" class="n">分かれ目の倍率 2.07</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Controls -->
+      <div class="card">
+        <h2 class="card-title">条件を合わせる <span class="tag">スライダーを動かすだけ</span></h2>
+
+        <div class="control">
+          <div class="control-head">
+            <label for="tempRange">① 外の気温</label>
+            <div id="tempVal" class="control-val">0℃</div>
+          </div>
+          <input id="tempRange" type="range" min="-15" max="15" step="1" value="0">
+          <div class="chips no-print">
+            <button class="chip" onclick="setTemp(7)">+7℃ 晩秋</button>
+            <button class="chip" onclick="setTemp(2)">+2℃ 冬の昼</button>
+            <button class="chip active" onclick="setTemp(0)">0℃</button>
+            <button class="chip" onclick="setTemp(-5)">-5℃ 朝晩</button>
+            <button class="chip" onclick="setTemp(-10)">-10℃ 厳冬期</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label for="oilRange">② 灯油の値段（18L 1缶）</label>
+            <div id="oilVal" class="control-val oil">2,630円</div>
+          </div>
+          <input id="oilRange" class="oil-range" type="range" min="1800" max="3200" step="10" value="2630">
+          <div id="oilPerL" class="control-hint">1Lあたり 約146円（2026年12月 全国平均の目安：2,630円）</div>
+          <div class="chips no-print">
+            <button class="chip oil-chip" onclick="setOil(2200)">2,200円</button>
+            <button class="chip oil-chip" onclick="setOil(2400)">2,400円</button>
+            <button class="chip oil-chip active" onclick="setOil(2630)">2,630円</button>
+            <button class="chip oil-chip" onclick="setOil(2800)">2,800円</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label for="elecRange">③ 電気の単価（1kWh）</label>
+            <div id="elecVal" class="control-val">31円</div>
+          </div>
+          <input id="elecRange" type="range" min="18" max="50" step="1" value="31">
+          <div class="chips no-print">
+            <button class="chip" onclick="setElec(20)">20円 夜間等</button>
+            <button class="chip active" onclick="setElec(31)">31円 目安</button>
+            <button class="chip" onclick="setElec(35)">35円 冬場の平均例</button>
+            <button class="chip" onclick="setElec(39)">39円 従量3段目</button>
+          </div>
+          <div class="control-hint">※冬に電気をたくさん使うご家庭は、増えた分が「3段目（約39円）」に入ることがあります。</div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label>④ おうちのエアコン</label>
+          </div>
+          <div class="seg-grid">
+            <button id="typeCold" class="seg-btn active" onclick="setAcType('cold')">
+              <span class="st">❄ 寒冷地用エアコン</span>
+              <span class="sd">能力に余裕があり、雪の日も止まりにくい上位機</span>
+            </button>
+            <button id="typeStd" class="seg-btn" onclick="setAcType('std')">
+              <span class="st">🌀 ふつうのエアコン</span>
+              <span class="sd">普及機。氷点下は全力運転になりやすく苦手</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <label>⑤ 天気・湿気（霜取りの多さ）</label>
+          </div>
+          <div class="seg-grid cols-3">
+            <button id="frostLow" class="seg-btn" onclick="setFrost('low')">
+              <span class="st">☀ 乾燥</span>
+              <span class="sd">霜取り少ない</span>
+            </button>
+            <button id="frostMid" class="seg-btn active" onclick="setFrost('mid')">
+              <span class="st">☁ ふつう</span>
+              <span class="sd">少し霜取り</span>
+            </button>
+            <button id="frostHigh" class="seg-btn" onclick="setFrost('high')">
+              <span class="st">🌨 雪・湿潤</span>
+              <span class="sd">霜取り多い</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="room-row">
+            <div class="select-box">
+              <label for="roomSelect">お部屋の広さ（暖房目安）</label>
+              <select id="roomSelect">
+                <option value="2.0">6畳くらい（約2.0kW）</option>
+                <option value="2.5">8畳くらい（約2.5kW）</option>
+                <option value="3.0" selected>10畳くらい（約3.0kW）</option>
+                <option value="4.0">14畳くらい（約4.0kW）</option>
+                <option value="5.0">18畳くらい（約5.0kW）</option>
+              </select>
+            </div>
+            <div class="select-box">
+              <label for="hoursSelect">1日に使う時間</label>
+              <select id="hoursSelect">
+                <option value="6">1日 6時間</option>
+                <option value="8">1日 8時間</option>
+                <option value="10" selected>1日 10時間</option>
+                <option value="12">1日 12時間</option>
+                <option value="16">1日 16時間</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Results -->
+      <div>
+        <div class="card">
+          <h2 class="card-title">同じ暖かさ（熱 1kWh）あたりの値段 <span class="tag">短いほど安い</span></h2>
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>エアコン暖房 <span id="barCopBadge" class="cop-badge">倍率 3.3</span></span>
+              <span id="barAcPrice" class="bar-price" style="color:var(--ac-dark)">約 9.4円</span>
+            </div>
+            <div class="bar-track">
+              <div id="barAcFill" class="bar-fill ac" style="width:30%">エアコン</div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>灯油ストーブ・ファンヒーター</span>
+              <span id="barOilPrice" class="bar-price" style="color:var(--oil-dark)">約 15.0円</span>
+            </div>
+            <div class="bar-track">
+              <div id="barOilFill" class="bar-fill oil" style="width:48%">灯油（送風代込み）</div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>電気ストーブ・オイルヒーター <span class="cop-badge" style="background:var(--elec-light);color:var(--elec)">倍率 1.0</span></span>
+              <span id="barElecPrice" class="bar-price" style="color:var(--elec)">31.0円</span>
+            </div>
+            <div class="bar-track">
+              <div id="barElecFill" class="bar-fill elec" style="width:100%">電気をそのまま熱にする</div>
+            </div>
+          </div>
+
+          <p class="footnote">
+            ※灯油は1Lあたり約10.3kWhの熱量＋送風電気代（約0.8円/kWh相当）で試算。<br>
+            ※エアコンの倍率（COP）は「電気1で何倍の熱を運べるか」を表します。
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">ひと目でわかるポイント</h2>
+          <div id="pointList" class="point-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Temperature Curve Chart -->
+    <div class="card">
+      <h2 class="card-title">外気温が変わると、どちらが安い？（熱 1kWh あたり） <span class="tag">グラフの低い方が安い</span></h2>
+      <div class="chart-wrap" id="chartWrap"></div>
+      <div class="legend">
+        <span><i class="dot-line" style="background:var(--ac)"></i> エアコン暖房（今の機種・湿気設定）</span>
+        <span><i class="dot-dash"></i> 灯油ストーブ（一定）</span>
+        <span><i style="width:10px;height:10px;border-radius:50%;background:#111827;display:inline-block"></i> 現在の外気温</span>
+      </div>
+      <p class="footnote">
+        ※寒冷地仕様の性能傾向・実効効率をもとにした分かりやすい試算グラフです（本体価格・工事費・配管条件は含みません）。実際の電気代は断熱性能・設定温度・機種により前後します。
+      </p>
+    </div>
+  </div>
+
+  <!-- TAB 2: GUIDE -->
+  <div id="tab-guide" class="hidden">
+    <div class="card">
+      <div class="guide-card">
+        <div class="guide-num">🌡</div>
+        <div>
+          <h3>1. なぜエアコンは電気ストーブよりずっと安いの？</h3>
+          <p>
+            電気ストーブは<strong>「電気で熱を作る」</strong>ので、電気1に対して熱も1しか出ません（倍率1）。<br>
+            一方でエアコンは、<strong>「外の空気から熱を集めて部屋へ運ぶ」</strong>しくみ（ヒートポンプ）です。<br>
+            0℃の空気にも熱はたっぷり含まれているため、電気1の力で<strong>3〜5倍の熱</strong>を運べます。
+          </p>
+          <p style="background:var(--ac-light);padding:10px 12px;border-radius:10px;color:var(--ac-dark);font-weight:700;font-size:13.5px;">
+            電気代が 31円/kWh でも、倍率が 4 なら熱 1kWh は約 8円！灯油（約15円）の約半分で済みます。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="guide-card">
+        <div class="guide-num">❄</div>
+        <div>
+          <h3>2. 「寒冷地用」と「ふつうのエアコン」は何が違う？</h3>
+          <p>
+            実は、どちらも<strong>全力運転（フルパワー）したときの効率はほぼ同じ</strong>です。<br>
+            違いは<strong>「氷点下で出せる熱の量（余裕）」</strong>と<strong>「霜取りで止まりにくいこと」</strong>にあります。
+          </p>
+          <table class="compare-mini">
+            <thead>
+              <tr>
+                <th>くらべる項目（10畳用・例）</th>
+                <th>ふつうの普及機</th>
+                <th style="background:var(--ac-light);color:var(--ac-dark)">寒冷地用 上位機</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left">外気温 2℃ の最大暖房パワー</td>
+                <td>約 3.3 kW</td>
+                <td><strong>約 7.0 kW（2倍以上）</strong></td>
+              </tr>
+              <tr>
+                <td class="left">同じパワーで全力運転時の倍率</td>
+                <td>約 2.75</td>
+                <td>約 2.64（ほぼ同じ）</td>
+              </tr>
+              <tr>
+                <td class="left">部屋に対して余裕があると？</td>
+                <td>すぐ全力運転になり効率低下</td>
+                <td><strong>ゆっくり運転できて効率が高い</strong></td>
+              </tr>
+              <tr>
+                <td class="left">外気温 -15℃ の暖房力</td>
+                <td>能力不足になりやすい</td>
+                <td><strong>約 5.4 kW を維持</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="guide-card">
+        <div class="guide-num">💧</div>
+        <div>
+          <h3>3. 「温風が急に止まった！」は故障じゃない？</h3>
+          <p>
+            冬の朝や雪の日（特に外気温 <strong>+5.5℃〜-7℃</strong> の湿った日）、室外機に付いた霜を溶かす<strong>「霜取り運転」</strong>が入ることがあります（30〜90分に1回、最大10分ほど）。
+          </p>
+          <p>
+            ふつうのエアコンはこの間、温風を止めて霜を溶かすため部屋が冷えやすく、電気のムダも増えます（国の省エネ計算では、5℃以下・湿度80%以上の日は暖房能力を<strong>約77%</strong>に減らして計算します）。<br>
+            寒冷地用エアコンは、<strong>霜取り中も温風が止まりにくい工夫</strong>がされているため快適です。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="guide-card">
+        <div class="guide-num">🔥</div>
+        <div>
+          <h3>4. 灯油ストーブの良さも大切！</h3>
+          <p>
+            金額の損得だけでなく、<strong>「炎の見える暖かさ」「足元から素早くポカポカする安心感」「停電時の備え（※FF式・ファンヒーターは電気が必要）」</strong>など、灯油ならではの良さがあります。<br>
+            春・秋・日中は<strong>エアコン</strong>、厳しい冷え込みの朝晩は<strong>灯油ストーブ</strong>、といった<strong>「いいとこ取りの併用」</strong>もおすすめです。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="print-footer">
+    暖房費かんたん比較シート（参考試算）　※電気・灯油の単価や住宅の断熱条件により実際の光熱費は異なります。
+  </div>
+</div>
+
+<script>
+  const state = {
+    temp: 0,
+    oil18: 2630,
+    elec: 31,
+    acType: 'cold',   // 'cold' | 'std'
+    frost: 'mid',     // 'low' | 'mid' | 'high'
+    roomKw: 3.0,
+    hours: 10
+  };
+
+  // Kerosene cost per kWh of delivered heat (10.3 kWh/L + ~0.8 yen/kWh fan electricity)
+  function getOilCostPerKwh(oil18) {
+    const perL = oil18 / 18;
+    return perL / 10.3 + 0.8;
+  }
+
+  // Smooth linear interpolation helper
+  function lerpPoints(x, pts) {
+    if (x <= pts[0][0]) return pts[0][1];
+    if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[i + 1];
+      if (x >= x0 && x <= x1) {
+        const t = (x - x0) / (x1 - x0);
+        return y0 + (y1 - y0) * t;
+      }
+    }
+    return pts[0][1];
+  }
+
+  // Defrost efficiency factor (most impactful around -5C to +3C when humid)
+  function getDefrostFactor(temp, frost, acType) {
+    if (frost === 'low') return 1.0;
+    // Frost band: +5.5C down to -10C, peaking between -3C and +2C
+    let weight = 0;
+    if (temp >= -3 && temp <= 2) {
+      weight = 1.0;
+    } else if (temp > 2 && temp < 6) {
+      weight = (6 - temp) / 4;
+    } else if (temp < -3 && temp > -12) {
+      weight = (temp + 12) / 9;
+    }
+    // Cold-climate units waste slightly less comfort/heat during defrost
+    const baseLoss = frost === 'high' ? 0.23 : 0.10; // high matches national ~77% factor
+    const typeScale = acType === 'cold' ? 0.72 : 1.0;
+    return Math.max(0.68, 1.0 - baseLoss * weight * typeScale);
+  }
+
+  // Base COP anchored to the video's real spec points:
+  // - Standard AC (high load): +7C -> 4.0, +2C -> 2.75, -2C -> 2.56, -5C -> 2.45, -15C -> 2.08
+  // - Cold-climate AC (10-tatami with headroom): +7C -> 5.2, +2C -> 4.1, -5C -> 3.15, -10C -> 2.68, -15C -> 2.28
+  function getEffectiveCop(temp, acType, frost) {
+    const stdPts = [
+      [-15, 2.08],
+      [-10, 2.26],
+      [-5,  2.45],
+      [-2,  2.56],
+      [2,   2.75],
+      [7,   4.00],
+      [15,  4.85]
+    ];
+    const coldPts = [
+      [-15, 2.28],
+      [-10, 2.68],
+      [-5,  3.15],
+      [0,   3.82],
+      [2,   4.10],
+      [7,   5.20],
+      [15,  6.00]
+    ];
+    const baseCop = lerpPoints(temp, acType === 'cold' ? coldPts : stdPts);
+    const defrost = getDefrostFactor(temp, frost, acType);
+    return {
+      cop: baseCop * defrost,
+      baseCop,
+      defrost
+    };
+  }
+
+  // Find approximate break-even outdoor temp (scanning 15 -> -15 in 0.5C steps)
+  function findBreakEvenTemp(elec, oilUnit, acType, frost) {
+    const targetCop = elec / oilUnit;
+    let prevT = 15;
+    let prevDiff = getEffectiveCop(15, acType, frost).cop - targetCop;
+    if (prevDiff < 0) return { label: '+15℃以上', temp: null };
+    for (let t = 14.5; t >= -15; t -= 0.5) {
+      const diff = getEffectiveCop(t, acType, frost).cop - targetCop;
+      if (diff <= 0) {
+        const frac = prevDiff / (prevDiff - diff);
+        const cross = prevT + (t - prevT) * frac;
+        const rounded = Math.round(cross);
+        return { label: `約 ${rounded > 0 ? '+' : ''}${rounded}℃`, temp: cross };
+      }
+      prevT = t;
+      prevDiff = diff;
+    }
+    return { label: '-15℃ 以下', temp: null };
+  }
+
+  function formatYen(n) {
+    return Math.round(n).toLocaleString('ja-JP');
+  }
+
+  function updateUI() {
+    const { temp, oil18, elec, acType, frost, roomKw, hours } = state;
+    const oilUnit = getOilCostPerKwh(oil18);
+    const { cop, defrost } = getEffectiveCop(temp, acType, frost);
+    const acUnit = elec / cop;
+    const elecUnit = elec;
+    const breakCop = elec / oilUnit;
+    const breakInfo = findBreakEvenTemp(elec, oilUnit, acType, frost);
+
+    const acHour = acUnit * roomKw;
+    const oilHour = oilUnit * roomKw;
+    const monthHours = hours * 30;
+    const diffMonth = (oilHour - acHour) * monthHours; // positive = AC cheaper
+
+    // Update control labels
+    document.getElementById('tempVal').textContent = `${temp > 0 ? '+' : ''}${temp}℃`;
+    document.getElementById('oilVal').textContent = `${formatYen(oil18)}円`;
+    document.getElementById('oilPerL').textContent = `1Lあたり 約${(oil18 / 18).toFixed(1)}円（2026年12月 全国平均の目安：2,630円）`;
+    document.getElementById('elecVal').textContent = `${elec}円`;
+
+    // Hero verdict
+    const vbox = document.getElementById('verdictBox');
+    const vmain = document.getElementById('verdictMain');
+    const vsub = document.getElementById('verdictSub');
+    const vdiff = document.getElementById('verdictDiff');
+    const vdiffLabel = document.getElementById('verdictDiffLabel');
+
+    vbox.classList.remove('win-ac', 'win-oil', 'win-tie');
+    const unitDiff = oilUnit - acUnit;
+    if (Math.abs(unitDiff) < 0.7) {
+      vbox.classList.add('win-tie');
+      vmain.textContent = 'エアコンと灯油は「ほぼ同じ」です';
+      vdiff.textContent = `差 約${formatYen(Math.abs(diffMonth))}円`;
+      vdiffLabel.textContent = '1か月あたり（ほぼ引き分け）';
+    } else if (unitDiff > 0) {
+      vbox.classList.add('win-ac');
+      vmain.textContent = 'エアコン暖房の方がおトク！';
+      vdiff.textContent = `月 約${formatYen(diffMonth)}円`;
+      vdiffLabel.textContent = 'エアコンの方がおトク（目安）';
+    } else {
+      vbox.classList.add('win-oil');
+      vmain.textContent = '灯油ストーブの方がおトク！';
+      vdiff.textContent = `月 約${formatYen(Math.abs(diffMonth))}円`;
+      vdiffLabel.textContent = '灯油の方がおトク（目安）';
+    }
+
+    const typeName = acType === 'cold' ? '寒冷地用エアコン' : 'ふつうのエアコン';
+    vsub.textContent = `外気温 ${temp > 0 ? '+' : ''}${temp}℃・${typeName}・灯油 ${formatYen(oil18)}円/18L・電気 ${elec}円/kWh`;
+
+    document.getElementById('statAcHour').textContent = `約 ${formatYen(acHour)}円 / 時`;
+    document.getElementById('statAcCop').textContent = `実効倍率 ${cop.toFixed(2)}（熱1kWh 約${acUnit.toFixed(1)}円）`;
+    document.getElementById('statOilHour').textContent = `約 ${formatYen(oilHour)}円 / 時`;
+    document.getElementById('statOilUnit').textContent = `熱1kWh 約${oilUnit.toFixed(1)}円（送風代込み）`;
+    document.getElementById('statBreakTemp').textContent = breakInfo.label;
+    document.getElementById('statBreakCop').textContent = `分かれ目の倍率 ${breakCop.toFixed(2)}`;
+
+    // Bar chart
+    const maxVal = Math.max(elecUnit, oilUnit, acUnit, 25);
+    document.getElementById('barCopBadge').textContent = `倍率 ${cop.toFixed(2)}`;
+    document.getElementById('barAcPrice').textContent = `約 ${acUnit.toFixed(1)}円`;
+    document.getElementById('barOilPrice').textContent = `約 ${oilUnit.toFixed(1)}円`;
+    document.getElementById('barElecPrice').textContent = `${elecUnit.toFixed(1)}円`;
+
+    document.getElementById('barAcFill').style.width = `${Math.max(12, (acUnit / maxVal) * 100)}%`;
+    document.getElementById('barOilFill').style.width = `${Math.max(12, (oilUnit / maxVal) * 100)}%`;
+    document.getElementById('barElecFill').style.width = `${Math.max(12, (elecUnit / maxVal) * 100)}%`;
+
+    // Dynamic explanation points
+    const pts = [];
+    if (unitDiff >= 0.7) {
+      pts.push({
+        cls: 'ok',
+        icon: '✅',
+        html: `今はエアコンが電気 1 の力で <strong>${cop.toFixed(2)}倍の熱</strong> を運べるため、灯油より熱 1kWh あたり <strong>約 ${unitDiff.toFixed(1)}円安く</strong> 温められます。`
+      });
+    } else if (unitDiff <= -0.7) {
+      pts.push({
+        cls: 'oil',
+        icon: '🔥',
+        html: `この寒さ・電気単価では、エアコンの倍率（${cop.toFixed(2)}）が分かれ目（${breakCop.toFixed(2)}）を下回るため、<strong>灯油ストーブの方がおトク</strong>です。`
+      });
+    } else {
+      pts.push({
+        cls: '',
+        icon: '⚖️',
+        html: `エアコンと灯油のコストがほぼ並んでいます。<strong>「すぐ暖めたい」「炎の暖かさが好き」</strong>などの心地よさで選んでも損はありません。`
+      });
+    }
+
+    if (defrost < 0.96) {
+      pts.push({
+        cls: 'warn',
+        icon: '💧',
+        html: `外気温 ${temp}℃ 付近で湿気が多い日は<strong>霜取り運転</strong>が増えやすく、効率が約 ${Math.round((1 - defrost) * 100)}% 下がる目安で計算しています。`
+      });
+    }
+
+    if (acType === 'std' && temp <= -2) {
+      pts.push({
+        cls: 'warn',
+        icon: '⚠️',
+        html: `ふつうのエアコンは氷点下が苦手です。計算上安く見えても、<strong>実際の暖かさが足りなくなる</strong>ことがあるため、灯油ストーブとの併用が安心です。`
+      });
+    }
+
+    if (elec >= 37) {
+      pts.push({
+        cls: '',
+        icon: '💡',
+        html: `電気単価が高い（${elec}円/kWh）と、灯油と入れ替わる温度が<strong>暖かい側へ大きく動きます</strong>。冬場の従量電灯3段目に注意です。`
+      });
+    }
+
+    const listEl = document.getElementById('pointList');
+    listEl.innerHTML = pts.map(p =>
+      `<div class="point ${p.cls}"><span class="point-icon">${p.icon}</span><div>${p.html}</div></div>`
+    ).join('');
+
+    // Render SVG graph
+    renderChart(oilUnit, breakInfo.temp);
+  }
+
+  function renderChart(oilUnit, crossTemp) {
+    const W = 760, H = 290;
+    const padL = 54, padR = 26, padT = 24, padB = 42;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const minT = -15, maxT = 15;
+    // Left = warm (+15), Right = cold (-15) so reading left-to-right feels like winter getting colder!
+    const xOf = t => padL + ((maxT - t) / (maxT - minT)) * pw;
+
+    // Sample AC curve
+    const samples = [];
+    let maxY = Math.max(oilUnit * 1.45, 22);
+    for (let t = maxT; t >= minT; t -= 1) {
+      const y = state.elec / getEffectiveCop(t, state.acType, state.frost).cop;
+      samples.push({ t, y });
+      if (y > maxY) maxY = y;
+    }
+    maxY = Math.ceil(maxY / 5) * 5;
+    const minY = 0;
+    const yOf = y => padT + ((maxY - y) / (maxY - minY)) * ph;
+
+    // Grid lines Y
+    let gridY = '';
+    const stepY = maxY <= 25 ? 5 : 10;
+    for (let y = 0; y <= maxY; y += stepY) {
+      const py = yOf(y);
+      gridY += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+      gridY += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">${y}円</text>`;
+    }
+
+    // Grid lines X
+    let gridX = '';
+    for (let t = maxT; t >= minT; t -= 5) {
+      const px = xOf(t);
+      gridX += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="#edf2f7" stroke-width="1"/>`;
+      gridX += `<text x="${px}" y="${H - padB + 18}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">${t > 0 ? '+' : ''}${t}℃</text>`;
+    }
+
+    // Zone shading (AC cheaper vs Oil cheaper)
+    let zones = '';
+    if (crossTemp !== null && crossTemp >= minT && crossTemp <= maxT) {
+      const cx = xOf(crossTemp);
+      zones += `<rect x="${padL}" y="${padT}" width="${cx - padL}" height="${ph}" fill="#e3f0ff" opacity="0.45"/>`;
+      zones += `<rect x="${cx}" y="${padT}" width="${W - padR - cx}" height="${ph}" fill="#fff1e3" opacity="0.55"/>`;
+      zones += `<text x="${(padL + cx) / 2}" y="${padT + 16}" text-anchor="middle" font-size="11" fill="#0d47a1" font-weight="800">エアコンがおトク</text>`;
+      if (W - padR - cx > 90) {
+        zones += `<text x="${(cx + W - padR) / 2}" y="${padT + 16}" text-anchor="middle" font-size="11" fill="#a64300" font-weight="800">灯油がおトク</text>`;
+      }
+    } else if (samples[samples.length - 1].y < oilUnit) {
+      zones += `<rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="#e3f0ff" opacity="0.4"/>`;
+      zones += `<text x="${padL + pw / 2}" y="${padT + 16}" text-anchor="middle" font-size="11" fill="#0d47a1" font-weight="800">全範囲でエアコンがおトク</text>`;
+    }
+
+    // AC polyline
+    const pathD = samples.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.t).toFixed(1)},${yOf(p.y).toFixed(1)}`).join(' ');
+
+    // Oil line
+    const oilY = yOf(oilUnit);
+
+    // Current temp marker
+    const curX = xOf(state.temp);
+    const curAcY = yOf(state.elec / getEffectiveCop(state.temp, state.acType, state.frost).cop);
+
+    // Crossing callout
+    let crossMark = '';
+    if (crossTemp !== null && crossTemp >= minT && crossTemp <= maxT) {
+      const cx = xOf(crossTemp);
+      crossMark = `
+        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <circle cx="${cx}" cy="${oilY}" r="5.5" fill="#fff" stroke="#d85c00" stroke-width="2.5"/>
+        <text x="${cx}" y="${Math.max(padT + 30, oilY - 11)}" text-anchor="middle" font-size="11" fill="#7c2d12" font-weight="800">分かれ目 約${Math.round(crossTemp)}℃</text>
+      `;
+    }
+
+    const svg = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="外気温別の暖房コスト比較グラフ">
+        ${zones}
+        ${gridY}
+        ${gridX}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>
+
+        <line x1="${padL}" y1="${oilY}" x2="${W - padR}" y2="${oilY}" stroke="#d85c00" stroke-width="3" stroke-dasharray="8 5"/>
+        <path d="${pathD}" fill="none" stroke="#1565c0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+
+        ${crossMark}
+
+        <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${H - padB}" stroke="#111827" stroke-width="1.5" opacity="0.35"/>
+        <circle cx="${curX}" cy="${curAcY}" r="6.5" fill="#1565c0" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="${curX}" cy="${oilY}" r="5" fill="#d85c00" stroke="#fff" stroke-width="2"/>
+
+        <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#475569" font-weight="700">外気温（右に行くほど寒い）</text>
+      </svg>
+    `;
+    document.getElementById('chartWrap').innerHTML = svg;
+  }
+
+  // Control helpers
+  function setTemp(v) {
+    state.temp = v;
+    document.getElementById('tempRange').value = v;
+    highlightChipGroup('#tempRange', v);
+    updateUI();
+  }
+  function setOil(v) {
+    state.oil18 = v;
+    document.getElementById('oilRange').value = v;
+    highlightChipGroup('#oilRange', v);
+    updateUI();
+  }
+  function setElec(v) {
+    state.elec = v;
+    document.getElementById('elecRange').value = v;
+    highlightChipGroup('#elecRange', v);
+    updateUI();
+  }
+  function highlightChipGroup(rangeSelector, val) {
+    const parent = document.querySelector(rangeSelector).parentElement;
+    parent.querySelectorAll('.chip').forEach(btn => {
+      const m = btn.getAttribute('onclick').match(/-?\d+/);
+      btn.classList.toggle('active', m && Number(m[0]) === Number(val));
+    });
+  }
+
+  function setAcType(type) {
+    state.acType = type;
+    document.getElementById('typeCold').classList.toggle('active', type === 'cold');
+    document.getElementById('typeStd').classList.toggle('active', type === 'std');
+    updateUI();
+  }
+
+  function setFrost(f) {
+    state.frost = f;
+    document.getElementById('frostLow').classList.toggle('active', f === 'low');
+    document.getElementById('frostMid').classList.toggle('active', f === 'mid');
+    document.getElementById('frostHigh').classList.toggle('active', f === 'high');
+    updateUI();
+  }
+
+  function resetDefaults() {
+    state.temp = 0;
+    state.oil18 = 2630;
+    state.elec = 31;
+    state.acType = 'cold';
+    state.frost = 'mid';
+    state.roomKw = 3.0;
+    state.hours = 10;
+
+    document.getElementById('tempRange').value = 0;
+    document.getElementById('oilRange').value = 2630;
+    document.getElementById('elecRange').value = 31;
+    document.getElementById('roomSelect').value = '3.0';
+    document.getElementById('hoursSelect').value = '10';
+    setAcType('cold');
+    setFrost('mid');
+    highlightChipGroup('#tempRange', 0);
+    highlightChipGroup('#oilRange', 2630);
+    highlightChipGroup('#elecRange', 31);
+    updateUI();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    document.getElementById('tab-sim').classList.toggle('hidden', name !== 'sim');
+    document.getElementById('tab-guide').classList.toggle('hidden', name !== 'guide');
+  }
+
+  // Bind inputs
+  document.getElementById('tempRange').addEventListener('input', e => {
+    state.temp = Number(e.target.value);
+    highlightChipGroup('#tempRange', state.temp);
+    updateUI();
+  });
+  document.getElementById('oilRange').addEventListener('input', e => {
+    state.oil18 = Number(e.target.value);
+    highlightChipGroup('#oilRange', state.oil18);
+    updateUI();
+  });
+  document.getElementById('elecRange').addEventListener('input', e => {
+    state.elec = Number(e.target.value);
+    highlightChipGroup('#elecRange', state.elec);
+    updateUI();
+  });
+  document.getElementById('roomSelect').addEventListener('change', e => {
+    state.roomKw = Number(e.target.value);
+    updateUI();
+  });
+  document.getElementById('hoursSelect').addEventListener('change', e => {
+    state.hours = Number(e.target.value);
+    updateUI();
+  });
+
+  // Initial render
+  updateUI();
+
+  // PWA install prompt & Service Worker
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone && installBtn) {
+    installBtn.classList.add('hidden');
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.classList.remove('hidden');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (installBtn) installBtn.classList.add('hidden');
+  });
+
+  async function triggerInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua);
+    const tip = document.getElementById('iosTip');
+    const txt = document.getElementById('iosTipText');
+    if (isIOS) {
+      txt.textContent = 'iPhone / iPad では Safari の「共有（□↑）」ボタン →「ホーム画面に追加」を選ぶとアプリとして使えます。';
+    } else {
+      txt.textContent = 'ブラウザのメニュー（⋮）から「アプリをインストール」または「ホーム画面に追加」を選ぶと、アプリとして使えます。';
+    }
+    tip.classList.remove('hidden');
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

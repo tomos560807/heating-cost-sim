@@ -1,0 +1,26 @@
+{
+  "name": "暖房費かんたん比較アプリ",
+  "short_name": "暖房費比較",
+  "description": "エアコン暖房と灯油ストーブの光熱費を外気温・灯油代・電気単価・機種・霜取り条件から分かりやすく比較できるアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1565c0",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
